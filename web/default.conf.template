@@ -95,6 +95,9 @@ server {
   location = /securite { gzip on; expires -1; try_files /securite.html =404; }
   # "En différé ou en direct": how the two sending modes work (linked under the mode choice of the home page).
   location = /fonctionnement { gzip on; expires -1; try_files /fonctionnement.html =404; }
+  # Privacy policy (site and apps); /privacy is the address given to the app stores.
+  location = /confidentialite { gzip on; expires -1; try_files /confidentialite.html =404; }
+  location = /privacy { gzip on; expires -1; try_files /confidentialite.html =404; }
   # An unknown address gets a page of ours (language, viewport, a way back), not nginx's bare English one. Only for
   # nginx's own 404: proxied API answers are untouched (proxy_intercept_errors is off). 404.html stays publicly
   # fetchable: it is listed in /hashes.json like every served *.html, and the version check on /securite fetches it.

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" data-i18n-attr="content:priv.description" content="Quelles données oneSafe Share traite (site et applications), pourquoi, combien de temps, et comment exercer vos droits.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title data-i18n="priv.title">oneSafe Share · Confidentialité</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/confidentialite.js"></script>
+</head>
+<body class="cx">
+  <header class="topbar cx-top">
+    <a class="brand" href="/" aria-label="oneSafe Share, accueil" data-i18n-attr="aria-label:brand.home">
+      <img class="wordmark" src="/img/onesafe.svg" alt="" width="142" height="40">
+      <span class="brand-tag" aria-hidden="true">Share</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- Every claim here is checked against /securite ("Ce que le serveur voit", retention) and
+         oneSafe6_common/share-protocol/SPEC.md (§5, §6.5, §11): change them together. -->
+    <div class="page prose">
+
+    <section class="card" aria-labelledby="politique">
+      <h1 id="politique" data-i18n="priv.h1">Politique de confidentialité</h1>
+      <p class="lead" data-i18n="priv.lead">Cette politique couvre le site oneSafe Share et les applications oneSafe Share pour Android et iOS. Elles utilisent le même serveur et le même protocole.</p>
+      <p class="fine" data-i18n="priv.updated">Dernière mise à jour&nbsp;: 16 décembre 2026.</p>
+    </section>
+
+    <section class="card" aria-labelledby="responsable">
+      <h2 id="responsable" data-i18n="priv.whoTitle">Qui traite vos données</h2>
+      <p data-i18n="priv.who1">oneSafe Share est édité et exploité par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a>, qui est responsable du traitement des données décrites ici.</p>
+    </section>
+
+    <section class="card" aria-labelledby="contenu">
+      <h2 id="contenu" data-i18n="priv.contentTitle">Le contenu que vous envoyez</h2>
+      <ul>
+        <li data-i18n="priv.content1">Le texte ou le fichier est chiffré sur votre appareil avant de partir. Nous n’avons jamais la clé entière&nbsp;: nous ne pouvons pas le lire.</li>
+        <li data-i18n="priv.content2">En mode Différé, le contenu chiffré attend sur notre serveur. Il est effacé une fois déchiffré par le destinataire, ou à l’expiration du lien.</li>
+        <li data-i18n="priv.content3">En mode Direct, le contenu va de votre appareil à celui du destinataire. Il n’est pas stocké sur notre serveur. S’il passe par notre relais, il reste chiffré et n’y est pas conservé.</li>
+        <li data-i18n="priv.content4">Notre serveur ne reçoit jamais le nom du fichier, ni la moitié de clé contenue dans le lien.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="donnees">
+      <h2 id="donnees" data-i18n="priv.dataTitle">Les données que notre serveur reçoit</h2>
+      <ul>
+        <li data-i18n="priv.data1">L’adresse e-mail du destinataire, saisie par l’expéditeur.</li>
+        <li data-i18n="priv.data2">La taille, les dates et le mode du partage.</li>
+        <li data-i18n="priv.data3">L’adresse IP, le navigateur utilisé, et pour les applications leur type (Android, iOS) et leur version.</li>
+        <li data-i18n="priv.data4">L’e-mail de confirmation envoyé par le destinataire depuis sa boîte&nbsp;: ses en-têtes et sa signature.</li>
+        <li data-i18n="priv.data5">Un compte rendu technique des transferts directs (réussite, échec, type de connexion), sans adresse, nom de fichier ni contenu.</li>
+      </ul>
+      <p data-i18n="priv.data6">Aucun compte n’est créé. Ni le site ni les applications ne demandent le nom ou l’adresse e-mail de l’expéditeur.</p>
+    </section>
+
+    <section class="card" aria-labelledby="pourquoi">
+      <h2 id="pourquoi" data-i18n="priv.whyTitle">Pourquoi nous les utilisons</h2>
+      <ul>
+        <li data-i18n="priv.why1">Remettre le partage au seul destinataire choisi&nbsp;: l’adresse e-mail et l’e-mail de confirmation servent à vérifier sa boîte. Ce traitement est nécessaire pour fournir le service que vous demandez.</li>
+        <li data-i18n="priv.why2">Protéger le service contre les abus et le faire fonctionner&nbsp;: limites d’usage par adresse IP, journaux techniques, comptes rendus de transfert. Ce traitement repose sur notre intérêt légitime à sécuriser le service.</li>
+      </ul>
+      <p data-i18n="priv.why3">Nous n’utilisons ces données ni pour de la publicité, ni pour du profilage. Nous ne les vendons pas.</p>
+    </section>
+
+    <section class="card" aria-labelledby="applications">
+      <h2 id="applications" data-i18n="priv.appTitle">Dans les applications</h2>
+      <ul>
+        <li data-i18n="priv.app1">Rien n’est envoyé à notre serveur avant que vous n’ayez activé le service sur l’écran d’accueil.</li>
+        <li data-i18n="priv.app2">L’application garde sur votre appareil la liste de vos envois, les clés pour recopier un lien et la session de réception en cours. Ces données sont chiffrées avec une clé propre à l’appareil et ne sont pas incluses dans les sauvegardes de l’application Android.</li>
+        <li data-i18n="priv.app3">Un secret reçu reste en mémoire. Il n’est écrit sur l’appareil que si vous choisissez de l’enregistrer comme fichier.</li>
+        <li data-i18n="priv.app4">Désinstaller l’application efface ces données locales.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="tiers">
+      <h2 id="tiers" data-i18n="priv.thirdTitle">Qui d’autre y a accès</h2>
+      <ul>
+        <li data-i18n="priv.third1">Notre hébergeur, OVHcloud, sur l’infrastructure duquel tourne le serveur.</li>
+        <li data-i18n="priv.third2">En mode Direct, l’expéditeur et le destinataire voient l’adresse IP l’un de l’autre une fois la boîte du destinataire confirmée. Les deux en sont prévenus avant.</li>
+        <li data-i18n="priv.third3">Ce site ne charge aucun script tiers. Ni ce site ni l’application Android n’intègrent de publicité ou d’outil tiers de mesure d’audience.</li>
+      </ul>
+      <p data-i18n="priv.third4">Le lien de partage, lui, passe par le canal que vous choisissez pour l’envoyer (messagerie, e-mail)&nbsp;: ce service le voit en entier.</p>
+    </section>
+
+    <section class="card" aria-labelledby="durees">
+      <h2 id="durees" data-i18n="priv.keepTitle">Combien de temps</h2>
+      <ul>
+        <li data-i18n="priv.keep1">La fiche du partage (adresse du destinataire, dates, taille, adresse IP et navigateur) est supprimée 7 jours après la fin du partage.</li>
+        <li data-i18n="priv.keep2">Le journal des e-mails de confirmation et les comptes rendus des transferts directs sont supprimés après 30 jours.</li>
+        <li data-i18n="priv.keep3">Des compteurs quotidiens sans adresse ni identifiant sont conservés.</li>
+        <li data-i18n="priv.keep4">Les journaux techniques du serveur contiennent aussi l’adresse IP et ne sont pas couverts par ces durées.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="droits">
+      <h2 id="droits" data-i18n="priv.rightsTitle">Vos droits</h2>
+      <p data-i18n="priv.rights1">Vous pouvez demander l’accès à vos données, leur rectification ou leur effacement, vous opposer à leur traitement ou en demander la limitation. Comme aucun compte n’existe, précisez l’adresse e-mail concernée et la date du partage pour que nous puissions retrouver la fiche.</p>
+      <p data-i18n="priv.rights2">Pour exercer ces droits ou poser une question, contactez <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a>. Vous pouvez aussi adresser une réclamation à l’autorité de protection des données de votre pays (en France, la CNIL).</p>
+    </section>
+
+    <section class="card" aria-labelledby="evolution">
+      <h2 id="evolution" data-i18n="priv.changesTitle">Évolution de cette politique</h2>
+      <p data-i18n="priv.changes1">Si cette politique change, cette page est mise à jour et sa date modifiée.</p>
+    </section>
+
+    <p class="center" data-i18n="priv.security">Le détail technique (clés, confirmation par e-mail, limites connues) est dans <a href="/securite">Pourquoi c’est sûr&nbsp;?</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer.madeBy">Fait par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a> avec <span class="heart" role="img" aria-label="amour">♥</span> dans les Alpes !</p>
+  </footer>
+</body>
+</html>

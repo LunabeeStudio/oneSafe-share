@@ -12,7 +12,7 @@ import { API_ERROR_CODES, apiErrorTextIn, LANG, MESSAGES, pickLang, STATIC_EN, t
 import { ENGINE_MESSAGES } from '../public/p2p/errors.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const PAGES = ['index.html', 's.html', 'securite.html', 'fonctionnement.html'];
+const PAGES = ['index.html', 's.html', 'securite.html', 'fonctionnement.html', 'confidentialite.html'];
 const read = (rel) => readFileSync(join(PUBLIC, rel), 'utf8');
 
 function scripts(dir = PUBLIC, prefix = '') {

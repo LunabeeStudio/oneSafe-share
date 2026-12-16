@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" data-i18n-attr="content:home.description" content="Envoyez un texte ou un fichier secret que seul le destinataire pourra déchiffrer, avec le lien et l’accès à sa boîte e-mail. Chiffré dans votre navigateur, sans compte ni mot de passe.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title data-i18n="home.title">oneSafe Share · Partage sécurisé</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/create.js"></script>
+  <script type="module" src="/typed.js"></script>
+</head>
+<body class="cx">
+  <header class="topbar cx-top">
+    <a class="brand" href="/" aria-label="oneSafe Share, accueil" data-i18n-attr="aria-label:brand.home">
+      <img class="wordmark" src="/img/onesafe.svg" alt="" width="142" height="40">
+      <span class="brand-tag" aria-hidden="true">Share</span>
+    </a>
+    <a class="cx-sec" id="security-link" href="/securite" target="_blank" rel="noopener noreferrer" aria-label="Pourquoi c'est sûr ? (nouvel onglet)" data-i18n-attr="aria-label:nav.securityNewTab" data-i18n="nav.security">Pourquoi c'est sûr ?</a>
+  </header>
+
+  <!-- No scroll on a computer (v4): left, the illustration, a title, one lead line and where we are; right, one card with
+       one action. Each view is `display: contents`, its children take their place in the grid of .cx-main. -->
+  <main class="cx-main">
+    <div class="cx-view" id="compose">
+      <figure aria-hidden="true" class="splash cx-art cx-hero"><img class="hero-art" src="/img/share.svg" alt="" width="328" height="270"></figure>
+      <div class="cx-text">
+        <h1 id="hero-title" tabindex="-1">
+          <span class="sr-only" data-i18n="home.heroSr">Vos secrets, bien gardés</span>
+          <span aria-hidden="true"><span class="typed tone-1" id="typed">Secrets</span><br> <span data-i18n="home.heroKept">bien gardés</span></span>
+        </h1>
+        <p class="lead" data-i18n="home.lead">Comme un recommandé : le destinataire doit avoir le lien et l’accès à sa boîte e-mail pour déchiffrer le secret.</p>
+        <ol class="cx-story" id="story">
+          <li data-i18n="home.story1">Vous écrivez le secret, et l’e-mail du destinataire</li>
+          <li data-i18n="home.story2">Vous envoyez le lien</li>
+          <li data-i18n="home.story3">Le destinataire confirme son identité via sa boîte e-mail</li>
+          <li data-i18n="home.story4">Il déchiffre le secret une fois, puis le contenu est effacé</li>
+        </ol>
+        <div class="warning stack" id="reload-warning" role="alert" hidden>
+          <p id="reload-text"></p>
+          <button type="button" class="ghost" id="reload-recreate" data-i18n="home.recreate">Recréer un partage</button>
+        </div>
+      </div>
+
+      <form id="create-form" class="cx-card" novalidate>
+        <!-- v4: what to send, and how long its link lives (a setting of the link, not of the sender). -->
+        <div class="cx-head">
+          <div class="segmented" role="radiogroup" aria-label="Type de secret" data-i18n-attr="aria-label:home.kindLabel">
+            <label><input type="radio" name="kind" value="text" checked><span data-i18n="home.kindText">Texte</span></label>
+            <label><input type="radio" name="kind" value="file"><span data-i18n="home.kindFile">Fichier</span></label>
+          </div>
+          <label class="cx-ttl" id="ttl-field"><span data-i18n="home.ttl">Lien valable</span>
+            <select name="ttl">
+              <option value="1" data-i18n="home.ttl1h">1 heure</option>
+              <option value="2" data-i18n="home.ttl2h">2 heures</option>
+              <option value="4" data-i18n="home.ttl4h">4 heures</option>
+              <option value="8" data-i18n="home.ttl8h">8 heures</option>
+              <option value="12" data-i18n="home.ttl12h">12 heures</option>
+              <option value="24" selected data-i18n="home.ttl24h">24 heures</option>
+            </select>
+          </label>
+          <label class="cx-ttl" id="p2p-ttl-field" hidden><span data-i18n="home.ttl">Lien valable</span>
+            <select name="p2pTtl">
+              <option value="1" data-i18n="home.ttl1h">1 heure</option>
+              <option value="2" selected data-i18n="home.ttl2h">2 heures</option>
+              <option value="8" data-i18n="home.ttl8h">8 heures</option>
+              <option value="24" data-i18n="home.ttl24h">24 heures</option>
+            </select>
+          </label>
+        </div>
+        <label id="text-field"><span class="sr-only" data-i18n="home.textLabel">Texte à partager</span>
+          <textarea name="secret" rows="4" required maxlength="1000000" placeholder="Mot de passe, IBAN, code…" data-i18n-attr="placeholder:home.textPlaceholder"></textarea>
+        </label>
+        <label id="file-field" hidden><span class="sr-only"><span data-i18n="home.fileLabel">Fichier à partager</span> <span id="file-limit">(25 Mo max)</span></span>
+          <input type="file" name="file">
+          <span class="fine" id="file-info"></span>
+        </label>
+        <fieldset id="mode-field" class="cx-mode" hidden>
+          <legend class="sr-only" data-i18n="home.modeLegend">Mode d'envoi</legend>
+          <div class="choice-row">
+            <label class="choice">
+              <input type="radio" name="mode" value="server" checked>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7z"/></svg>
+              <span><strong data-i18n="home.modeServer">Différé</strong><span class="fine" data-i18n="home.modeServerHint">25 Mo max. Disponible tant que le lien est valable.</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="mode" value="p2p">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg>
+              <span><strong data-i18n="home.modeDirect">Direct</strong><span class="fine" data-i18n="home.modeDirectHint">Pas de limite de taille. Pair à pair, jamais stocké. La page doit rester ouverte.</span></span>
+            </label>
+          </div>
+          <p class="fine" id="mode-hint" aria-hidden="true"></p>
+          <!-- New tab: following it in place would lose the form (and, once a Direct share runs, the share itself). -->
+          <a class="cx-quiet cx-more" id="modes-link" href="/fonctionnement" target="_blank" rel="noopener noreferrer" aria-label="En savoir plus sur les deux modes d'envoi (nouvel onglet)" data-i18n-attr="aria-label:home.modesMoreNewTab" data-i18n="home.modesMore">En savoir plus</a>
+          <p class="warning" id="mode-locked" role="status" hidden data-i18n="home.modeLocked">Fichier de plus de 25 Mo : mode Direct uniquement.</p>
+        </fieldset>
+        <label><span data-i18n="home.recipientLabel">Adresse e-mail du destinataire</span>
+          <input type="email" name="recipient" required autocomplete="off" aria-describedby="recipient-why recipient-warning" placeholder="alice@exemple.fr" data-i18n-attr="placeholder:home.recipientPlaceholder">
+        </label>
+        <!-- Why the address, and why the sender sends the link: one sentence; "Pourquoi ?" shows or hides the detail
+             (a disclosure button, create.js). -->
+        <p class="fine cx-hint"><span id="recipient-why" data-i18n="home.recipientWhy">Le destinataire en aura besoin pour confirmer son identité et déchiffrer le secret. Nous ne devons jamais voir le lien complet, c’est pourquoi vous devez envoyer l’e-mail.</span> <button type="button" class="cx-tip" id="recipient-why-btn" aria-expanded="false" aria-controls="recipient-why-more" data-i18n="home.recipientWhyBtn">Pourquoi ?</button></p>
+        <p class="fine cx-tip-more" id="recipient-why-more" hidden data-i18n="home.recipientWhyMore">Pour déchiffrer le secret, le destinataire enverra un e-mail tout prêt depuis cette adresse : cela confirme qu’elle est bien la sienne. La fin du lien contient la moitié de la clé ; votre navigateur ne nous l’envoie jamais, donc nous ne pouvons ni déchiffrer votre secret, ni envoyer le lien à votre place.</p>
+        <p class="warning" id="recipient-warning" role="status" hidden></p>
+        <p class="error" id="create-error" role="alert" hidden></p>
+        <p class="sr-only" id="create-live" role="status"></p>
+        <button type="submit" class="primary" id="create-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="create-label" data-i18n="home.create">Créer le lien sécurisé</span></button>
+        <div class="create-progress" id="create-progress-box" hidden>
+          <progress id="create-progress" aria-labelledby="create-progress-text"></progress>
+          <p class="fine center" id="create-progress-text" data-i18n="home.progress">Chiffrement et dépôt sur le serveur…</p>
+        </div>
+        <p class="fine center secure-note" data-i18n="home.secureNote">Chiffré sur votre appareil dans le navigateur avant l’envoi : nous n’avons pas la clé pour le lire.</p>
+      </form>
+    </div>
+
+    <!-- data-phase (create.js): server | live | moving | end | failed -->
+    <section class="cx-view" id="created" data-phase="server" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-point.svg" alt="" width="116" height="138"></figure>
+      <div class="cx-text">
+        <h1 id="created-title" tabindex="-1" data-i18n="home.linkReady">Lien prêt</h1>
+        <p class="lead cx-when-link" data-i18n="home.sendTo">Envoyez ce lien uniquement à <strong id="created-recipient"></strong>. Pour déchiffrer le secret, il enverra un e-mail tout prêt depuis sa boîte : prévenez-le, c’est normal.</p>
+        <p class="lead cx-when-moving" data-i18n="home.stayLead">Le secret part de cette page : gardez-la ouverte jusqu’à la fin du transfert. Si vous la fermez, le lien ne marche plus.</p>
+      </div>
+      <div class="cx-card">
+        <div class="linkcard cx-when-link">
+          <code class="link" id="created-link"></code>
+          <button type="button" class="primary" id="copy-link"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span id="copy-label" data-i18n="home.copyLink">Copier le lien</span></button>
+          <span class="sr-only" id="copy-status" role="status"></span>
+          <p class="fine" data-i18n="home.notKept">Nous ne gardons pas ce lien : copiez-le maintenant.</p>
+        </div>
+        <button type="button" class="ghost cx-when-link" id="share-link" hidden data-i18n="home.shareLink">Partager le lien…</button>
+        <div class="cx-pair cx-when-link" id="sender-mail-actions">
+          <div class="mail-webmail" id="sender-webmail" hidden></div>
+          <a class="button" id="mailto-link" href="#" data-i18n="home.mailto">Envoyer par e-mail</a>
+        </div>
+        <p class="warning cx-when-link" id="p2p-comeback" role="status" hidden data-i18n="home.comeback">Revenez sur cette page après avoir envoyé le lien : le secret part d’ici.</p>
+        <p class="warning" id="created-warning" role="status" hidden></p>
+        <p class="chips cx-when-link"><span class="chip-i" id="created-expiry-line"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><span data-i18n="home.expires">Expire le </span><span id="created-expiry"></span><span id="created-expiry-extra"></span></span></span></p>
+
+        <div class="p2p-card" id="p2p-card" data-state="creating" hidden>
+          <p class="p2p-status" id="p2p-status" role="status"></p>
+          <progress id="p2p-progress" aria-labelledby="p2p-status" max="1" value="0" hidden></progress>
+          <p class="fine progress-text" id="p2p-progress-text" hidden></p>
+          <p class="fine" id="p2p-path" hidden></p>
+          <p class="fine" id="p2p-note" hidden></p>
+          <p class="error" id="p2p-error" role="alert" hidden></p>
+          <div class="p2p-actions" id="p2p-failed" hidden>
+            <button type="button" class="primary" id="p2p-fallback" hidden data-i18n="home.fallback">Déposer sur le serveur à la place</button>
+            <p class="fine" id="p2p-failed-note"></p>
+          </div>
+          <div class="p2p-activity" id="p2p-activity" hidden>
+            <h2 class="sr-only" data-i18n="home.attempts">Tentatives de déchiffrement</h2>
+            <ul class="attempts" id="p2p-attempts"></ul>
+          </div>
+          <div class="p2p-live" id="p2p-live">
+            <p class="fine" id="p2p-awake" data-i18n="home.awake">Ne mettez pas votre ordinateur en veille pendant le partage.</p>
+            <p class="fine" id="p2p-privacy" data-i18n="home.p2pPrivacy">Le destinataire pourra voir votre adresse IP.</p>
+            <div class="p2p-alerts">
+              <label class="check"><input type="checkbox" id="p2p-sound"><span data-i18n="home.sound">Son quand le destinataire est vérifié et à la fin</span></label>
+              <button type="button" class="ghost" id="p2p-notify" hidden data-i18n="home.notify">Me prévenir par une notification</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="cx-quiet danger" id="p2p-stop" hidden data-i18n="home.stop">Arrêter le partage</button>
+        <button type="button" class="cx-quiet" id="new-share" data-i18n="home.newShare">Nouveau partage</button>
+        <a class="cx-quiet" id="new-share-tab" href="/" target="_blank" rel="noopener" hidden data-i18n="home.newShareTab">Nouveau partage (dans un nouvel onglet)</a>
+      </div>
+    </section>
+
+    <!-- Shared by both views: takes the illustration's place while it moves (app.css hides the view's own picture). -->
+    <div class="cx-animbox">
+    <figure class="transfer-anim" id="transfer-anim" aria-hidden="true" data-anim="idle" hidden>
+      <div class="ta-scene">
+        <img class="ta-from" src="/img/jamy-phone.svg" alt="" width="88" height="230" loading="lazy">
+        <span class="ta-lane"><span class="ta-packet"></span><span class="ta-packet"></span><span class="ta-packet"></span></span>
+        <img class="ta-to sabine" src="/img/sabine-oups-center.svg" alt="" width="181" height="123" loading="lazy">
+      </div>
+      <div class="ta-done"><img src="/img/jamy-proud.svg" alt="" width="127" height="238" loading="lazy"></div>
+      <div class="ta-error"><img src="/img/jamy-think.svg" alt="" width="77" height="128" loading="lazy"></div>
+    </figure>
+    <button type="button" id="anim-toggle" class="cx-quiet" aria-pressed="false" hidden data-i18n="anim.pause">Mettre l'animation en pause</button>
+    </div>
+
+    <div class="stepper cx-steps" hidden>
+      <ol id="steps-sender" aria-label="Étapes" data-i18n-attr="aria-label:steps.label">
+        <li data-step="create" data-status="current" aria-current="step"><span class="step-label" data-i18n="home.stepCreate">Créer</span><span class="sr-only step-state"> — en cours</span></li>
+        <li data-step="send-link" data-status="todo"><span class="step-label" data-i18n="home.stepSendLink">Envoyer le lien</span><span class="sr-only step-state"></span></li>
+        <li data-step="open" data-status="todo" data-mode="server"><span class="step-label" data-i18n="home.stepOpen">Déchiffrement par le destinataire</span><span class="sr-only step-state"></span></li>
+        <li data-step="transfer" data-status="todo" data-mode="p2p" hidden><span class="step-label" data-i18n="home.stepTransfer">Transfert</span><span class="sr-only step-state"></span></li>
+        <li data-step="done" data-status="todo"><span class="step-label" data-i18n="home.stepDone">Terminé</span><span class="sr-only step-state"></span></li>
+      </ol>
+    </div>
+  </main>
+
+  <footer class="footer cx-foot">
+    <p class="abuse" id="abuse-line" hidden></p>
+    <p data-i18n="footer.madeBy">Fait par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a> avec <span class="heart" role="img" aria-label="amour">♥</span> dans les Alpes !</p>
+  </footer>
+</body>
+</html>

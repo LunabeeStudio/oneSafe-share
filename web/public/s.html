@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title data-i18n="s.title">oneSafe Share · Secret chiffré</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/receive.js"></script>
+</head>
+<body class="cx">
+  <header class="topbar cx-top">
+    <a class="brand" href="/" aria-label="oneSafe Share, accueil" data-i18n-attr="aria-label:brand.home">
+      <img class="wordmark" src="/img/onesafe.svg" alt="" width="142" height="40">
+      <span class="brand-tag" aria-hidden="true">Share</span>
+    </a>
+    <a class="cx-sec" id="security-link" href="/securite" target="_blank" rel="noopener noreferrer" aria-label="Pourquoi c'est sûr ? (nouvel onglet)" data-i18n-attr="aria-label:nav.securityNewTab" data-i18n="nav.security">Pourquoi c'est sûr ?</a>
+  </header>
+
+  <!-- No scroll on a computer (v4): see index.html. One section is visible at a time (receive.js). -->
+  <main class="cx-main">
+    <section class="cx-view cx-single" id="loading" data-title="Chargement…" data-i18n-attr="data-title:s.loading">
+      <div class="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <h1 class="muted" id="loading-text" tabindex="-1" data-i18n="s.loading">Chargement…</h1>
+      </div>
+    </section>
+
+    <section class="cx-view" id="gone" data-title="Lien indisponible" data-i18n-attr="data-title:s.goneTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-hide.svg" alt="" width="85" height="122"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" aria-describedby="gone-reason gone-not-you" data-i18n="s.goneTitle">Lien indisponible</h1>
+        <p class="lead" id="gone-lead" data-i18n="s.goneLead">Ce lien ne fonctionne plus.</p>
+      </div>
+      <div class="cx-card">
+        <p id="gone-reason" class="cx-reason"></p>
+        <p class="warning" id="gone-not-you" hidden></p>
+        <p class="muted cx-body" id="gone-next" data-i18n="s.goneNext">Demandez un nouveau lien à l’expéditeur.</p>
+        <button type="button" class="primary" id="gone-reload" hidden data-i18n="s.reload">Recharger la page</button>
+        <a class="button primary" id="gone-write" href="#" hidden></a>
+        <a class="cx-quiet" href="/" data-i18n="s.ownShare">Créer mon propre partage</a>
+      </div>
+    </section>
+
+    <section class="cx-view" id="other-tab" data-title="Déjà ouvert dans un autre onglet" data-i18n-attr="data-title:s.otherTabTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-hide.svg" alt="" width="85" height="122"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" aria-describedby="other-tab-text" data-i18n="s.otherTabTitle">Déjà ouvert dans un autre onglet</h1>
+        <p class="lead" id="other-tab-text" data-i18n="s.otherTab">Ce lien est déjà ouvert dans un autre onglet de ce navigateur. Continuez-y, ou fermez-le puis réessayez ici.</p>
+      </div>
+      <div class="cx-card">
+        <button type="button" class="primary" id="other-tab-retry" data-i18n="s.otherTabRetry">Réessayer ici</button>
+      </div>
+    </section>
+
+    <section class="cx-view" id="intro" data-title="Un secret chiffré vous attend" data-i18n-attr="data-title:s.introTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-point.svg" alt="" width="116" height="138"></figure>
+      <div class="cx-text">
+        <h1 id="intro-title" tabindex="-1" data-i18n="s.introTitle">Un secret chiffré vous attend</h1>
+        <p class="lead" data-i18n="s.introLead">C’est comme un recommandé : pour déchiffrer le secret, confirmez que cette boîte e-mail est bien la vôtre.</p>
+      </div>
+      <div class="cx-card">
+        <h2 id="prove-title" data-i18n="s.proveTitle">Confirmez que cette boîte est la vôtre</h2>
+        <p class="cx-body" id="prove-body"></p>
+        <p class="fine" id="presence-note" hidden data-i18n="s.presenceNote">L'expéditeur n'a pas sa page ouverte en ce moment : le transfert ne pourra démarrer qu'à son retour. Vous pouvez quand même confirmer votre boîte maintenant.</p>
+        <p class="warning" id="intro-hint" hidden></p>
+        <div class="copybox" id="full-link-box" hidden><code class="link" id="full-link"></code><button type="button" class="ghost" data-copy="full-link" data-i18n="s.copyFullLink">Copier le lien complet</button></div>
+        <p class="error" id="capability-warning" role="alert" hidden></p>
+        <p class="error" id="intro-error" role="alert" hidden></p>
+        <button type="button" class="primary" id="resume-btn" hidden data-i18n="s.resume">Reprendre la réception (sans nouvel e-mail)</button>
+        <button type="button" class="primary" id="prove-btn" data-i18n="s.prove">Confirmer par e-mail</button>
+        <p class="fine center" data-i18n="s.once">Il ne se déchiffre qu’une fois. Vous ne l’attendiez pas ? Fermez cette page.</p>
+        <p class="fine" id="p2p-privacy" hidden data-i18n="s.p2pPrivacy">L’expéditeur peut voir votre adresse IP, comme n’importe quel site que vous visitez : en direct, votre appareil se connecte au sien.</p>
+        <details class="mini">
+          <summary data-i18n="s.details">Détails</summary>
+          <dl class="meta">
+            <dt id="meta-sender-label" data-i18n="s.from">De</dt><dd id="meta-sender"></dd>
+            <dt data-i18n="s.to">Pour</dt><dd id="meta-recipient"></dd>
+            <dt data-i18n="s.expires">Expire</dt><dd id="meta-expiry"></dd>
+            <dt data-i18n="s.mode">Mode</dt><dd id="meta-mode"></dd>
+            <dt id="meta-presence-label" hidden data-i18n="s.sender">Expéditeur</dt><dd id="meta-presence" class="presence" hidden></dd>
+            <dt data-i18n="s.size">Taille</dt><dd id="meta-size"></dd>
+            <dt data-i18n="s.claims">Essais restants</dt><dd id="meta-claims"></dd>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <section class="cx-view" id="waiting" data-title="Envoyez l'e-mail de confirmation" data-i18n-attr="data-title:s.waitingTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot tall"><img src="/img/jamy-phone.svg" alt="" width="88" height="230"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" data-i18n="s.waitingTitle">Envoyez l'e-mail de confirmation</h1>
+        <p class="lead" data-i18n="s.waitingLead">Le message est déjà écrit. Envoyez-le tel quel depuis <strong id="waiting-recipient"></strong> (champ « De »), puis revenez ici.</p>
+        <p class="chips cx-when-waiting"><span class="chip-i cx-clock" id="countdown-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span id="countdown"></span></span></p>
+      </div>
+      <div class="cx-card">
+        <p class="cx-only cx-when-waiting"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-i18n="s.antiPhishing">N’envoyez cet e-mail que si c’est vous qui avez ouvert ce lien.</span></p>
+        <div class="mail-actions cx-pair cx-primary cx-when-waiting" id="mail-actions">
+          <a class="button primary" id="mailto" href="#" data-i18n="s.openMail">Ouvrir ma messagerie</a>
+        </div>
+        <div class="proof-progress" id="proof-progress" data-stage="waiting">
+          <ol class="proof-stages" aria-label="Progression de la confirmation" data-i18n-attr="aria-label:s.proofProgress">
+            <li data-item="received" data-status="todo"><span data-i18n="s.proofReceived">E-mail reçu</span><span class="sr-only item-state"> — en attente</span></li>
+            <li data-item="signature" data-status="todo"><span data-i18n="s.proofSignature">Vérification de l’e-mail</span><span class="sr-only item-state"> — en attente</span></li>
+            <li data-item="valid" data-status="todo"><span data-i18n="s.proofValid">Boîte confirmée</span><span class="sr-only item-state"> — en attente</span></li>
+          </ol>
+          <p class="status"><span class="spinner" aria-hidden="true"></span><span id="proof-status" role="status" tabindex="-1" data-i18n="s.proofWaiting">En attente de votre e-mail… Cette page se met à jour toute seule.</span></p>
+        </div>
+        <details class="mini cx-when-waiting">
+          <summary data-i18n="s.noButton">Le bouton ne fonctionne pas ?</summary>
+          <ol class="cx-manual">
+            <li data-i18n="s.man1">Dans votre messagerie, créez un nouveau message.</li>
+            <li><span data-i18n="s.man2">Copiez cette adresse dans le champ <b>« À »</b> :</span>
+              <div class="copybox"><code class="link" id="manual-to"></code><button type="button" class="ghost" data-copy="manual-to" aria-label="Copier l’adresse" data-i18n-attr="aria-label:s.copyTo" data-i18n="s.copy">Copier</button></div>
+            </li>
+            <li><span data-i18n="s.man3">Copiez ce texte, avec son code entre crochets, dans le champ <b>« Objet »</b> :</span>
+              <div class="copybox"><code id="manual-subject"></code><button type="button" class="ghost" data-copy="manual-subject" aria-label="Copier l’objet" data-i18n-attr="aria-label:s.copySubject" data-i18n="s.copy">Copier</button></div>
+            </li>
+            <li data-i18n="s.man4">Ne changez pas l’objet. Le contenu du message n’a pas d’importance : envoyez-le, puis revenez ici.</li>
+          </ol>
+        </details>
+        <button type="button" class="ghost center" id="restart-btn" hidden data-i18n="s.restart">Nouvel e-mail (n’utilisez plus l’ancien)</button>
+      </div>
+    </section>
+
+    <section class="cx-view" id="rejected" data-title="Ouverture impossible" data-i18n-attr="data-title:s.rejectedTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-think.svg" alt="" width="77" height="128"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" aria-describedby="rejected-reason" data-i18n="s.rejectedTitle">Déchiffrement impossible</h1>
+        <p class="lead" data-i18n="s.rejectedLead">Nous n’avons pas pu déchiffrer ce secret. Voici pourquoi.</p>
+      </div>
+      <div class="cx-card">
+        <p id="rejected-reason" class="cx-reason"></p>
+        <button type="button" class="primary" id="retry-btn" data-i18n="s.retry">Réessayer</button>
+        <details class="mini" id="rejected-more" hidden>
+          <summary data-i18n="s.why">Détail technique</summary>
+          <p id="rejected-detail" class="fine"></p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cx-view" id="revealed" data-title="Contenu reçu" data-i18n-attr="data-title:s.revealedTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-precious.svg" alt="" width="135" height="126"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" id="revealed-title" data-i18n="s.revealedTitle">Secret reçu</h1>
+        <p class="lead" data-i18n="s.revealedLead">Copiez ou téléchargez maintenant : ce secret ne se déchiffre qu’une fois.</p>
+      </div>
+      <div class="cx-card">
+        <div class="secretcard" id="secret-card" hidden>
+          <div class="sc-head"><span id="secret-label" data-i18n="s.textItem">Texte</span><button type="button" class="ghost" id="copy-secret" hidden data-i18n="s.copy">Copier</button></div>
+          <pre id="secret" class="secret" dir="auto" tabindex="0" role="region" aria-labelledby="secret-label" hidden></pre>
+        </div>
+        <div class="item-view" id="item-view" hidden>
+          <div class="item-head">
+            <img class="item-icon" id="item-icon" alt="" width="48" height="48" hidden>
+            <h2 id="item-name"></h2>
+          </div>
+          <ul class="item-fields" id="item-fields" role="list" aria-labelledby="item-name"></ul>
+        </div>
+        <div class="file-card" id="file-card" hidden>
+          <div><strong id="file-name" dir="auto"></strong><div class="fine" id="file-size"></div></div>
+          <a class="button primary" id="file-download" href="#" aria-describedby="file-name file-size" data-i18n="s.download">Télécharger</a>
+        </div>
+        <!-- v4: once downloaded, say where the file is (the browser's downloads: a page cannot open the Finder). -->
+        <div class="dl-done" id="file-done" role="status" tabindex="-1" hidden>
+          <p class="dl-title" data-i18n="s.dlStarted">Téléchargement lancé</p>
+          <p class="fine"><span data-i18n="s.dlWhere">Le fichier est dans vos téléchargements.</span> <span id="file-keys"></span></p>
+          <a class="cx-quiet" id="file-again" href="#" data-i18n="s.dlAgain">Le téléchargement n’a pas démarré ? Recommencer</a>
+        </div>
+        <p class="warning" id="bundle-note" role="note" hidden></p>
+        <p class="cx-done" id="revealed-note" role="status"></p>
+      </div>
+    </section>
+
+    <section class="cx-view" id="unsupported-type" data-title="Contenu non pris en charge" data-i18n-attr="data-title:s.unsupportedTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-think.svg" alt="" width="77" height="128"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" aria-describedby="unsupported-text" data-i18n="s.unsupportedTitle">Type de secret non pris en charge</h1>
+      </div>
+      <div class="cx-card">
+        <p id="unsupported-text"></p>
+        <button type="button" class="primary" id="unsupported-reload" data-i18n="s.reload">Recharger la page</button>
+      </div>
+    </section>
+
+    <section class="cx-view" id="p2p-section" data-state="joining" data-title="Réception en direct" data-i18n-attr="data-title:s.directTitle" hidden>
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-point.svg" alt="" width="116" height="138"></figure>
+      <div class="cx-text">
+        <h1 tabindex="-1" data-i18n="s.directTitle">Réception en direct</h1>
+        <p class="lead" id="direct-lead" data-i18n="s.directLead">Le secret arrive directement de l’appareil de l’expéditeur. Gardez cette page ouverte.</p>
+      </div>
+      <div class="cx-card">
+        <p class="fine" id="resume-note" role="status" hidden data-i18n="s.resumeNote">Vous avez déjà confirmé votre boîte e-mail sur ce navigateur il y a moins de 30 minutes : pas besoin de renvoyer d’e-mail.</p>
+        <div class="cx-status">
+          <p class="p2p-status" id="p2p-status" role="status" tabindex="-1"></p>
+          <p class="fine countdown" id="p2p-countdown" hidden></p>
+          <progress id="p2p-progress" max="1" value="0" aria-labelledby="p2p-status" hidden></progress>
+          <p class="fine progress-text" id="p2p-progress-text" hidden></p>
+          <p class="fine" id="p2p-path" hidden></p>
+        </div>
+        <div class="p2p-offer" id="p2p-offer" hidden>
+          <button type="button" class="primary" id="p2p-save" data-i18n="s.save">Enregistrer</button>
+          <p class="fine" id="p2p-save-note"></p>
+        </div>
+        <p class="error" id="p2p-error" role="alert" hidden></p>
+        <p class="fine" id="p2p-done-note" hidden></p>
+        <p class="fine" id="p2p-keys" hidden></p>
+        <a class="cx-quiet" id="p2p-download" href="#" hidden data-i18n="s.dlAgain">Le téléchargement n’a pas démarré ? Recommencer</a>
+        <button type="button" class="primary" id="p2p-retry" hidden data-i18n="s.retryDirect">Recommencer</button>
+      </div>
+    </section>
+
+    <p id="sr-live" class="sr-only" role="status"></p>
+
+    <div class="cx-animbox">
+      <figure class="transfer-anim" id="transfer-anim" aria-hidden="true" data-anim="idle" hidden>
+        <div class="ta-scene">
+          <img class="ta-from" src="/img/jamy-phone.svg" alt="" width="88" height="230" loading="lazy">
+          <span class="ta-lane"><span class="ta-packet"></span><span class="ta-packet"></span><span class="ta-packet"></span></span>
+          <img class="ta-to sabine" src="/img/sabine-oups-center.svg" alt="" width="181" height="123" loading="lazy">
+        </div>
+        <div class="ta-done"><img src="/img/jamy-proud.svg" alt="" width="127" height="238" loading="lazy"></div>
+        <div class="ta-error"><img src="/img/jamy-think.svg" alt="" width="77" height="128" loading="lazy"></div>
+      </figure>
+      <button type="button" id="anim-toggle" class="cx-quiet" aria-pressed="false" hidden data-i18n="anim.pause">Mettre l'animation en pause</button>
+    </div>
+
+    <div class="stepper cx-steps" hidden>
+      <ol id="steps-recipient" aria-label="Étapes" data-i18n-attr="aria-label:steps.label">
+        <li data-step="prove" data-status="current" aria-current="step"><span class="step-label" data-i18n="s.stepProve">Confirmer par e-mail</span><span class="sr-only step-state"> — en cours</span></li>
+        <li data-step="receive" data-status="todo"><span class="step-label" data-i18n="s.stepShow">Afficher</span><span class="sr-only step-state"></span></li>
+      </ol>
+    </div>
+  </main>
+
+  <!-- Points at the browser's own downloads button (top right of every desktop browser), after a download. -->
+  <div class="dl-arrow" id="dl-arrow" aria-hidden="true" hidden><span data-i18n="s.dlArrow">Vos téléchargements</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></div>
+
+  <footer class="footer cx-foot">
+    <p class="abuse" id="abuse-line" hidden></p>
+    <p data-i18n="footer.madeBy">Fait par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a> avec <span class="heart" role="img" aria-label="amour">♥</span> dans les Alpes !</p>
+  </footer>
+</body>
+</html>

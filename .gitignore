@@ -1,0 +1,14 @@
+.env
+node_modules/
+dist/
+local-dev/.venv/
+local-dev/oss/.venv/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+.DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/

@@ -1,0 +1,7 @@
+// Host of the oneSafe Share service, the single source for every client:
+// - iOS: base configuration of the oneSafe Share, ShareExtension and ShareClip targets (Info.plist `LinkShareHost`,
+//   `applinks:` / `appclips:` associated domains).
+// - Android: read by `ShareAppConfig.host` for `:share-app` (BuildConfig.LINK_SHARE_BASE_URL, App Links intent filter).
+// Host only: no scheme, no slash (`//` starts a comment in an xcconfig). The clients talk to it over https / wss.
+// Temporary host; the target is onesafe-share.com.
+LINK_SHARE_HOST = share.lunabee.ovh

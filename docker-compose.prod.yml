@@ -1,0 +1,149 @@
+# Production stack (single VPS behind the host nginx). Deployed by `oss deploy`.
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build --wait
+name: onesafe-share
+
+# Bounded json-file logs for every service (coturn logs client IPs and TURN usernames).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: onesafe
+      POSTGRES_USER: onesafe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env.prod}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onesafe -d onesafe"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    logging: *logging
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://onesafe:${POSTGRES_PASSWORD}@db:5432/onesafe
+      PUBLIC_URL: ${PUBLIC_URL:?missing in .env.prod}
+      VERIFY_DOMAIN: ${VERIFY_DOMAIN:?missing in .env.prod}
+      ONESAFE_KEK: ${ONESAFE_KEK:?missing in .env.prod}
+      SMTP_HOST: ${SMTP_HOST:-}          # empty = sender notifications disabled
+      SMTP_PORT: ${SMTP_PORT:-587}
+      # Notifications name both parties of a share: the relay must offer STARTTLS, or nothing is sent.
+      SMTP_REQUIRE_TLS: ${SMTP_REQUIRE_TLS:-on}
+      MAIL_FROM: ${MAIL_FROM:-}
+      INBOUND_SMTP_PORT: "2525"
+      # STARTTLS on the inbound SMTP: PEM chain and key readable by the container user (uid 1000), on a volume the
+      # operator mounts (README "TLS du SMTP entrant"). Both empty = proof mails arrive in clear, as before.
+      INBOUND_TLS_CERT: ${INBOUND_TLS_CERT:-}
+      INBOUND_TLS_KEY: ${INBOUND_TLS_KEY:-}
+      INBOUND_WEBHOOK_SECRET: ${INBOUND_WEBHOOK_SECRET:-}
+      DEV_DNS_ZONE: "false"
+      # Ciphertext uploads: in flight, bytes per client block and hour, bytes at rest (backend/src/uploads.ts).
+      UPLOAD_MAX_CONCURRENT: ${UPLOAD_MAX_CONCURRENT:-8}
+      UPLOAD_BYTES_PER_HOUR: ${UPLOAD_BYTES_PER_HOUR:-536870912}
+      UPLOAD_MAX_STORED_BYTES: ${UPLOAD_MAX_STORED_BYTES:-10737418240}
+      # Direct (P2P) mode, oneSafe6_common/share-protocol/SPEC.md §8.1: always on. Kill switches: P2P_IP_DENYLIST, `oss share-close`,
+      # empty TURN_URLS, or taking the service down.
+      P2P_SENDER_GRACE_MIN: ${P2P_SENDER_GRACE_MIN:-15}
+      P2P_APP_SENDER_GRACE_MIN: ${P2P_APP_SENDER_GRACE_MIN:-15}
+      P2P_MAX_RELAY_ROOMS: ${P2P_MAX_RELAY_ROOMS:-4}
+      P2P_IP_DENYLIST: ${P2P_IP_DENYLIST:-}
+      P2P_SW_SINK: ${P2P_SW_SINK:-on}
+      TURN_SECRET: ${TURN_SECRET:?missing in .env.prod}
+      TURN_URLS: ${TURN_URLS:-}          # empty = STUN only (kill switch)
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_TTL: ${TURN_TTL:-900}
+      TURN_MAX_MINTS_PER_ROLE: ${TURN_MAX_MINTS_PER_ROLE:-3}
+      ABUSE_CONTACT: ${ABUSE_CONTACT:-}
+      # "Pourquoi c'est sûr" source links (§18.9). `-` not `:-`: unset → the default below
+      # (same as the backend's), set but empty → no link.
+      SOURCE_REPOS: ${SOURCE_REPOS-https://github.com/LunabeeStudio/oneSafe-share,https://github.com/LunabeeStudio/oneSafe6_SDK_Android,https://github.com/LunabeeStudio/oneSafe6_iOS}
+      # Native apps (oneSafe6_common/share-protocol/AMENDMENT-native.md §4.4), always on: builds below *_MIN_CLIENT get 426.
+      APP_ANDROID_MIN_CLIENT: ${APP_ANDROID_MIN_CLIENT:-}
+      APP_IOS_MIN_CLIENT: ${APP_IOS_MIN_CLIENT:-}
+      APP_ANDROID_SOFT_CLIENT: ${APP_ANDROID_SOFT_CLIENT:-}
+      APP_IOS_SOFT_CLIENT: ${APP_IOS_SOFT_CLIENT:-}
+      # App links (§10.3): empty = that /.well-known file answers 404. Android: <package>=<SHA-256 FP>[|<FP>…].
+      APPLINKS_IOS_APP_IDS: ${APPLINKS_IOS_APP_IDS:-}
+      APPLINKS_IOS_APP_CLIP_IDS: ${APPLINKS_IOS_APP_CLIP_IDS:-}
+      APPLINKS_ANDROID: ${APPLINKS_ANDROID:-}
+      # Host moves (§12).
+      VERIFY_DOMAIN_ALIASES: ${VERIFY_DOMAIN_ALIASES:-}
+      PUBLIC_URL_ALIASES: ${PUBLIC_URL_ALIASES:-}
+      LEGACY_COOKIE_UNTIL: ${LEGACY_COOKIE_UNTIL:-}
+      GIT_SHA: ${GIT_SHA:-dev}
+    ports:
+
+      - "25:2525"   # MX target for VERIFY_DOMAIN (public)
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # STUN/TURN on 3478 udp/tcp, relays on 49160-49999/udp (deploy/turnserver.prod.conf).
+  # Host network (Docker handles large port ranges badly); dedicated uid 3478 so that
+  # deploy/nftables-coturn.nft can fence what it may reach on the VPS's own IP.
+  # Host firewall: open 3478/udp, 3478/tcp, 49160-49999/udp (operator, see README).
+  turn:
+    image: coturn/coturn:4.18.0-r0-alpine@sha256:c29135c08565810d37053f384584392b7c24b69570fc81a721b878d6fe63e04e
+    restart: unless-stopped
+    network_mode: host
+    user: "3478:3478"
+    # $$ = literal $: the image entrypoint expands these from the container env (hence a hex secret).
+    command:
+      - "-c"
+      - "/etc/coturn/turnserver.conf"
+      - "--static-auth-secret=$${TURN_SECRET}"
+      - "--max-bps=$${TURN_MAX_BPS}"
+      - "--user-quota=$${TURN_USER_QUOTA}"
+      - "--total-quota=$${TURN_TOTAL_QUOTA}"
+    environment:
+      TURN_SECRET: ${TURN_SECRET:?missing in .env.prod}
+      TURN_MAX_BPS: ${TURN_MAX_BPS:-3125000}
+      # Allocations per TURN username / in total (decision 16 defaults; oneSafe6_common/share-protocol/SPEC.md §4.13, §10.3).
+      TURN_USER_QUOTA: ${TURN_USER_QUOTA:-12}
+      TURN_TOTAL_QUOTA: ${TURN_TOTAL_QUOTA:-120}
+    volumes:
+      - ./deploy/turnserver.prod.conf:/etc/coturn/turnserver.conf:ro
+    healthcheck:
+      test: ["CMD", "turnutils_stunclient", "-p", "3478", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logging
+
+  web:
+    build:
+      context: ./web
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # The host nginx reaches us through the Docker gateway (172.16.0.0/12).
+      TRUSTED_PROXY_CIDR: 172.16.0.0/12
+      PUBLIC_WS_ORIGIN: ${PUBLIC_WS_ORIGIN:?set PUBLIC_WS_ORIGIN (wss://<public host>) in .env.prod}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8640}:80"   # only the host nginx (TLS) talks to it
+    logging: *logging
+
+volumes:
+  pgdata:

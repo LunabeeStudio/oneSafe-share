@@ -1,0 +1,108 @@
+# Access log without share ids, nonces or query strings: a shareId (/s/<id>, /api/shares/<id>) is half of what opens
+# a share, a nonce names a live session, and /api/eligibility carries an address in its query string.
+map $request_uri $oss_log_uri {
+  "~^(?<oss_a>/api/shares/)[A-Za-z0-9_-]{22}(?<oss_b>[^?]*)"    "$oss_a-$oss_b";
+  "~^(?<oss_a>/api/verifications/)[0-9a-f]{32}(?<oss_b>[^?]*)"  "$oss_a-$oss_b";
+  "~^(?<oss_a>/s/)"                                             "$oss_a-";
+  "~^(?<oss_a>[^?]*)"                                           "$oss_a";
+  default                                                       "-";
+}
+log_format oss '$remote_addr [$time_local] "$request_method $oss_log_uri" $status $body_bytes_sent $request_time';
+
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+  access_log /var/log/nginx/access.log oss;
+
+  # Real client IP. Only a reverse proxy in TRUSTED_PROXY_CIDR may set X-Forwarded-For
+  # (prod: the host nginx, seen through the Docker gateway). In dev nothing is trusted.
+  set_real_ip_from ${TRUSTED_PROXY_CIDR};
+  real_ip_header X-Forwarded-For;
+
+  # Strict CSP, no third-party script; no referrer so K1 (fragment) never leaks.
+  # connect-src names the signaling origin explicitly (older WebKit does not match ws(s): with 'self');
+  # worker-src covers the /dl/ download service worker. TURN/STUN are outside CSP.
+  # No add_header in any location below: nginx 1.27 would drop these server-level headers there.
+  add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' ${PUBLIC_WS_ORIGIN}; img-src 'self' data:; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+  # camera/microphone stay denied: it keeps WebRTC mDNS host-candidate obfuscation on.
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), display-capture=()" always;
+
+  # P2P signaling (WebSocket). The only location that forwards Upgrade (/api/ must not).
+  # Any proxy_set_header here drops the inherited ones, so all of them are re-declared.
+  location ~ "^/api/(shares/[A-Za-z0-9_-]{22}|verifications/[0-9a-f]{32})/signal$" {
+    proxy_pass http://backend:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;  # overwrite: never trust client-sent XFF
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+    proxy_buffering off;
+  }
+  location /api/ {
+    client_max_body_size 26m;  # encrypted files up to 25 MiB
+    proxy_pass http://backend:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;  # overwrite: never trust client-sent XFF
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  # App links (oneSafe6_common/share-protocol/AMENDMENT-native.md §10, SPEC §10.8): answered by the backend from APPLINKS_* (200
+  # application/json, or 404 when unset or for another Host). Exact matches, so they win over every prefix and regex
+  # location; no extension, no trailing slash, no redirect (both OSes refuse one). As in the signaling location, any
+  # proxy_set_header here drops the inherited ones: all of them are re-declared. No add_header (the server-level
+  # security headers must stay), no expires (the backend's Cache-Control applies).
+  location = /.well-known/apple-app-site-association {
+    proxy_pass http://backend:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;  # overwrite: never trust client-sent XFF
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_redirect off;
+  }
+  location = /.well-known/assetlinks.json {
+    proxy_pass http://backend:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;  # overwrite: never trust client-sent XFF
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_redirect off;
+  }
+  location /inbound/ {
+    proxy_pass http://backend:3000;
+    proxy_set_header X-Forwarded-For $remote_addr;  # overwrite: never trust client-sent XFF
+    client_max_body_size 1m;
+  }
+  # A /dl/ navigation that no service worker answers gets 204: the browser aborts the
+  # navigation and the recipient page (and its transfer) stays alive.
+  location /dl/ { return 204; }
+
+  # Every static file is revalidated on every load (expires -1 = Cache-Control: no-cache; an
+  # unchanged file costs a 304 through its ETag): a deploy never mixes new HTML/JS with a stale
+  # stylesheet, and a stale cached client never drives a share with an old protocol. sw.js too,
+  # so registration.update() picks up a KILL / SW_VERSION change.
+  # Compress static files only (wordmark and illustrations are large SVGs); never the
+  # proxied API, whose responses mix secrets with request-controlled data (BREACH).
+  location = /sw.js { expires -1; try_files /sw.js =404; }
+  location = / { gzip on; expires -1; try_files /index.html =404; }
+  location ~ ^/s/[A-Za-z0-9_-]+$ { gzip on; expires -1; try_files /s.html =404; }
+  # "Pourquoi c'est sûr" page. /hashes.json (built into the image, §18.9) is served by the
+  # generic location below, revalidated like every static file.
+  location = /securite { gzip on; expires -1; try_files /securite.html =404; }
+  # "En différé ou en direct": how the two sending modes work (linked under the mode choice of the home page).
+  location = /fonctionnement { gzip on; expires -1; try_files /fonctionnement.html =404; }
+  # An unknown address gets a page of ours (language, viewport, a way back), not nginx's bare English one. Only for
+  # nginx's own 404: proxied API answers are untouched (proxy_intercept_errors is off). 404.html stays publicly
+  # fetchable: it is listed in /hashes.json like every served *.html, and the version check on /securite fetches it.
+  error_page 404 /404.html;
+  location / {
+    gzip on;
+    gzip_types text/css application/javascript image/svg+xml;
+    expires -1;
+    try_files $uri =404;
+  }
+}

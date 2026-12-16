@@ -1,0 +1,34 @@
+#!/usr/sbin/nft -f
+# coturn self-relay guard (oneSafe6_common/share-protocol/SPEC.md §10.3). Operator prerequisite before the first deploy (Direct is always on).
+#
+# coturn must NOT deny the VPS's own public IP (relay-to-relay between two allocations needs it).
+# Instead, UDP sent by the coturn uid (3478, docker-compose.prod.yml `user:`) to the VPS's own
+# public addresses is dropped unless it targets the relay range, so a TURN client cannot reach
+# coturn's own 3478, DNS, NTP or any other UDP service bound on the public IP through the relay.
+# (TCP relaying is off: turnserver.prod.conf has no-tcp-relay.)
+#
+# This tracked file is a TEMPLATE. `oss deploy` re-extracts it over /opt/onesafe-share at every deploy:
+# never fill in, load or include the copy in the deploy directory. Install a filled copy outside it:
+#   sudo install -D -m 0644 deploy/nftables-coturn.nft /etc/nftables.d/onesafe-coturn.nft
+#   sudoedit /etc/nftables.d/onesafe-coturn.nft   # the VPS's public addresses (`ip -4 addr`, `ip -6 addr`);
+#                                                 # no IPv6: delete BOTH the `define VPS_IPV6` line and the ip6 rule
+#   sudo nft -c -f /etc/nftables.d/onesafe-coturn.nft && sudo nft -f /etc/nftables.d/onesafe-coturn.nft
+#                                                 # (idempotent: the table is recreated)
+# Persistence: add `include "/etc/nftables.d/onesafe-coturn.nft"` to /etc/nftables.conf, then check the whole
+# file with `sudo nft -c -f /etc/nftables.conf` before any reboot: the load is atomic, so a leftover placeholder
+# would reject every rule of /etc/nftables.conf at boot. Reinstall from this template only when its rules change.
+# Check: from a TURN client, a relay to <VPS_IP>:3478 must fail; a relay-to-relay transfer must work.
+
+define VPS_IPV4 = <VPS_IPV4>
+define VPS_IPV6 = <VPS_IPV6>
+
+table inet coturn_self
+delete table inet coturn_self
+
+table inet coturn_self {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    meta skuid 3478 ip daddr $VPS_IPV4 udp dport != 49160-49999 drop
+    meta skuid 3478 ip6 daddr $VPS_IPV6 udp dport != 49160-49999 drop
+  }
+}

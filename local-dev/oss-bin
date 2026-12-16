@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Thin wrapper to expose `oss` on PATH without sourcing the venv.
+#   ln -s "$PWD/local-dev/oss-bin" ~/.local/bin/oss
+
+# Resolve symlinks so SCRIPT_DIR points at this file's real location.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+
+exec "$SCRIPT_DIR/.venv/bin/oss" "$@"

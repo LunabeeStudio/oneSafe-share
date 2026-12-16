@@ -1,0 +1,155 @@
+name: onesafe-share
+
+# Bounded json-file logs for every service.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# Published ports listen on DEV_BIND (default 127.0.0.1): the database, the mail UI (no login), the inbound SMTP and
+# the web page are for this machine. DEV_BIND=0.0.0.0 in .env opens them to the LAN (a phone testing the apps).
+# TURN stays on every interface: browsers are handed this machine's LAN address (Firefox ignores loopback ICE servers).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: onesafe
+      POSTGRES_USER: onesafe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run "oss setup" to create .env}
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${DB_PORT:-5442}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onesafe -d onesafe"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    logging: *logging
+
+  # Catches every outgoing e-mail (sender notifications). UI: http://localhost:8625
+  mail:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${MAIL_UI_PORT:-8625}:8025"
+    logging: *logging
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      db:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://onesafe:${POSTGRES_PASSWORD}@db:5432/onesafe
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8600}
+      VERIFY_DOMAIN: ${VERIFY_DOMAIN:-verify.onesafe.test}
+      ONESAFE_KEK: ${ONESAFE_KEK:?run "oss setup" to create .env}
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      SMTP_REQUIRE_TLS: "off"   # Mailpit, on the compose network, has no STARTTLS
+      MAIL_FROM: ${MAIL_FROM:-oneSafe Share <no-reply@onesafe.test>}
+      INBOUND_SMTP_PORT: "2525"
+      INBOUND_WEBHOOK_SECRET: ${INBOUND_WEBHOOK_SECRET:-}
+      DEV_DNS_ZONE: ${DEV_DNS_ZONE:-false}
+      DEV_DKIM_KEY_PATH: /tmp/onesafe-dev-dkim.pem
+      # Ciphertext uploads: in flight, bytes per client block and hour, bytes at rest (backend/src/uploads.ts).
+      UPLOAD_MAX_CONCURRENT: ${UPLOAD_MAX_CONCURRENT:-8}
+      UPLOAD_BYTES_PER_HOUR: ${UPLOAD_BYTES_PER_HOUR:-536870912}
+      UPLOAD_MAX_STORED_BYTES: ${UPLOAD_MAX_STORED_BYTES:-10737418240}
+      # Direct (P2P) mode, oneSafe6_common/share-protocol/SPEC.md §8.1
+      P2P_SENDER_GRACE_MIN: ${P2P_SENDER_GRACE_MIN:-15}
+      P2P_APP_SENDER_GRACE_MIN: ${P2P_APP_SENDER_GRACE_MIN:-15}
+      P2P_MAX_RELAY_ROOMS: ${P2P_MAX_RELAY_ROOMS:-4}
+      P2P_IP_DENYLIST: ${P2P_IP_DENYLIST:-}
+      P2P_SW_SINK: ${P2P_SW_SINK:-on}
+      TURN_SECRET: ${TURN_SECRET:?run "oss setup" to add it to .env}
+      TURN_URLS: ${TURN_URLS:-}     # turn:<LAN IPv4>:3478?transport=udp,… (Firefox ignores loopback)
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_TTL: ${TURN_TTL:-900}
+      TURN_MAX_MINTS_PER_ROLE: ${TURN_MAX_MINTS_PER_ROLE:-3}
+      ABUSE_CONTACT: ${ABUSE_CONTACT:-}
+      # "Pourquoi c'est sûr" source links (§18.9). `-` not `:-`: unset → the default below
+      # (same as the backend's), set but empty → no link.
+      SOURCE_REPOS: ${SOURCE_REPOS-https://github.com/LunabeeStudio/oneSafe-share,https://github.com/LunabeeStudio/oneSafe6_SDK_Android,https://github.com/LunabeeStudio/oneSafe6_iOS}
+      # Native apps (oneSafe6_common/share-protocol/AMENDMENT-native.md §4.4), always on: builds below *_MIN_CLIENT get 426,
+      # below *_SOFT_CLIENT the apps may suggest an update.
+      APP_ANDROID_MIN_CLIENT: ${APP_ANDROID_MIN_CLIENT:-}
+      APP_IOS_MIN_CLIENT: ${APP_IOS_MIN_CLIENT:-}
+      APP_ANDROID_SOFT_CLIENT: ${APP_ANDROID_SOFT_CLIENT:-}
+      APP_IOS_SOFT_CLIENT: ${APP_IOS_SOFT_CLIENT:-}
+      # App links (§10), served on the PUBLIC_URL host only. Demo values; Android fingerprints are the
+      # ones already published for the Bubbles App Link (www.onesafe-apps.com/.well-known/assetlinks.json).
+      # `-` not `:-`: set but empty → that file answers 404.
+      APPLINKS_IOS_APP_IDS: ${APPLINKS_IOS_APP_IDS-VH79XGK7M2.studio.lunabee.oneSafeShare.ios}
+      APPLINKS_IOS_APP_CLIP_IDS: ${APPLINKS_IOS_APP_CLIP_IDS-VH79XGK7M2.studio.lunabee.oneSafeShare.ios.Clip}
+      APPLINKS_ANDROID: ${APPLINKS_ANDROID-studio.lunabee.onesafe.dev=A5:6C:B6:FE:CA:9D:57:C7:32:E3:75:52:99:16:F1:16:66:1E:69:91:09:70:F0:C6:6B:BA:82:B9:D2:1B:65:57,studio.lunabee.onesafe.share.dev=A5:6C:B6:FE:CA:9D:57:C7:32:E3:75:52:99:16:F1:16:66:1E:69:91:09:70:F0:C6:6B:BA:82:B9:D2:1B:65:57,studio.lunabee.onesafe=F7:E7:06:86:B6:93:D3:39:60:9D:25:DF:33:EA:61:B3:4D:B8:3E:CF:4B:E8:C1:74:BF:31:61:6E:EF:AC:CE:24,studio.lunabee.onesafe.share=BF:83:8A:C5:A1:28:9B:3E:DF:BE:C3:3A:86:FE:B2:91:A3:79:0D:30:F8:82:D7:36:EA:A9:E8:C0:9F:29:32:26}
+      # Host moves (§12): extra verify domains accepted by the inbound, extra WebSocket origins.
+      VERIFY_DOMAIN_ALIASES: ${VERIFY_DOMAIN_ALIASES:-}
+      PUBLIC_URL_ALIASES: ${PUBLIC_URL_ALIASES:-}
+      # Legacy osv_<nonce> cookie read until (ISO date, §11); empty = the backend's built-in date.
+      LEGACY_COOKIE_UNTIL: ${LEGACY_COOKIE_UNTIL:-}
+      GIT_SHA: ${GIT_SHA:-dev}
+    volumes:
+      - ./web/test/vectors:/app/vectors:ro   # share-v2 vectors checked by the e2e mirror
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${INBOUND_SMTP_PORT:-2525}:2525"   # MX target for the verify domain
+      - "127.0.0.1:${API_PORT:-8601}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  # STUN/TURN for Direct mode (deploy/turnserver.dev.conf). On the compose bridge only 3478 is
+  # published, so relaying works relay↔relay (both peers forced to relay in tests).
+  turn:
+    image: coturn/coturn:4.18.0-r0-alpine@sha256:c29135c08565810d37053f384584392b7c24b69570fc81a721b878d6fe63e04e
+    # $$ = literal $: the image entrypoint expands these from the container env (hence a hex secret).
+    command:
+      - "-c"
+      - "/etc/coturn/turnserver.conf"
+      - "--static-auth-secret=$${TURN_SECRET}"
+      - "--max-bps=$${TURN_MAX_BPS}"
+      - "--user-quota=$${TURN_USER_QUOTA}"
+      - "--total-quota=$${TURN_TOTAL_QUOTA}"
+    environment:
+      TURN_SECRET: ${TURN_SECRET:?run "oss setup" to add it to .env}
+      TURN_MAX_BPS: ${TURN_MAX_BPS:-3125000}
+      # Allocations per TURN username / in total (decision 16 defaults; oneSafe6_common/share-protocol/SPEC.md §4.13, §10.3).
+      TURN_USER_QUOTA: ${TURN_USER_QUOTA:-12}
+      TURN_TOTAL_QUOTA: ${TURN_TOTAL_QUOTA:-120}
+    volumes:
+      - ./deploy/turnserver.dev.conf:/etc/coturn/turnserver.conf:ro
+    ports:
+      - "${TURN_PORT:-3478}:3478/udp"
+      - "${TURN_PORT:-3478}:3478/tcp"
+    healthcheck:
+      test: ["CMD", "turnutils_stunclient", "-p", "3478", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  web:
+    build:
+      context: ./web
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PUBLIC_WS_ORIGIN: ${PUBLIC_WS_ORIGIN:-ws://localhost:8600}
+    ports:
+      - "${DEV_BIND:-127.0.0.1}:${WEB_PORT:-8600}:80"
+    logging: *logging
+
+volumes:
+  pgdata:

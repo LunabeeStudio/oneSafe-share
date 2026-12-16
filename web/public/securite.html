@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" data-i18n-attr="content:sec.description" content="Comment oneSafe Share protège vos partages : chiffrement dans le navigateur, clé en deux moitiés, preuve par e-mail signé, une seule lecture.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title data-i18n="sec.title">oneSafe Share · Pourquoi c'est sûr</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/securite.js"></script>
+</head>
+<body class="cx">
+  <header class="topbar cx-top">
+    <a class="brand" href="/" aria-label="oneSafe Share, accueil" data-i18n-attr="aria-label:brand.home">
+      <img class="wordmark" src="/img/onesafe.svg" alt="" width="142" height="40">
+      <span class="brand-tag" aria-hidden="true">Share</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- v4: the whole idea fits on one screen (three plain lines and a picture); the detail, the known limits and the
+         running version follow below for those who want them. -->
+    <div class="cx-main sec-fold">
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-precious.svg" alt="" width="135" height="126"></figure>
+      <div class="cx-text">
+        <h1 data-i18n="sec.h1">Pourquoi c'est sûr</h1>
+        <ol class="cx-secl">
+          <li data-i18n="sec.l1">Votre secret est chiffré dans votre navigateur avec une clé coupée en deux.</li>
+          <li data-i18n="sec.l2">Une moitié voyage dans le lien. L’autre reste chez nous&nbsp;: nous ne la remettons qu’après un e-mail venu de la boîte du destinataire.</li>
+          <li data-i18n="sec.l3">Une fois déchiffré, le secret est effacé de notre serveur. Qui a le lien et l'accès à la boîte e-mail peut le déchiffrer : envoyez le lien à la bonne personne.</li>
+        </ol>
+      </div>
+      <div class="cx-card">
+        <ol class="cx-pic" role="list" aria-label="La clé est coupée en deux" data-i18n-attr="aria-label:sec.picLabel">
+          <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/></svg><strong data-i18n="sec.pic1">Le lien</strong><small data-i18n="sec.pic1b">½ clé</small></li>
+          <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg><strong data-i18n="sec.pic2">E-mail de la boîte</strong><small data-i18n="sec.pic2b">½ clé remise</small></li>
+          <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><strong data-i18n="sec.pic3">Déchiffré</strong><small data-i18n="sec.pic3b">une fois</small></li>
+          <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><strong data-i18n="sec.pic4">Effacé</strong></li>
+        </ol>
+        <div class="keys">
+          <div class="k k1"><strong data-i18n="sec.halfLink">Moitié dans le lien</strong><small data-i18n="sec.halfLinkB">Jamais envoyée au serveur</small></div>
+          <div class="plus" aria-hidden="true">+</div>
+          <div class="k k2"><strong data-i18n="sec.halfUs">Moitié chez nous</strong><small data-i18n="sec.halfUsB">Remise seulement après la preuve par e-mail</small></div>
+        </div>
+        <a class="cx-quiet" href="#cles" data-i18n="sec.more">Pour les curieux : détails, limites et version en cours</a>
+      </div>
+    </div>
+
+    <div class="page prose">
+
+    <section class="card" aria-labelledby="cles">
+      <h2 id="cles" data-i18n="sec.keysTitle">Deux moitiés de clé</h2>
+      <p data-i18n="sec.keys1">Le secret est chiffré dans votre navigateur, avant tout envoi, avec une clé en deux moitiés.</p>
+      <ul>
+        <li data-i18n="sec.keysK1"><strong>La première moitié (K1)</strong> est dans le lien, après le « # ». Les navigateurs n'envoient jamais cette partie de l'adresse au serveur, et nos pages ne la transmettent à personne : pas de référent, aucun script tiers. Une exception : le service ou l'appli qui transporte le lien (messagerie, SMS, bouton « Envoyer avec Gmail / Outlook ») voit le lien complet, comme pour tout message que vous envoyez. Avec ce bouton, le lien reste aussi dans l'historique de votre navigateur.</li>
+        <li data-i18n="sec.keysK2"><strong>La seconde moitié (K2)</strong> est gardée par le serveur, chiffrée sur son disque avec une clé qui lui est propre. Le serveur peut donc la lire : c'est pourquoi K1, qu'il ne voit jamais, est indispensable.</li>
+      </ul>
+      <p data-i18n="sec.keysBoth">Aucune des deux ne suffit seule : il faut le lien complet <em>et</em> la clé que le serveur ne remet qu'à qui prouve avoir la boîte du destinataire.</p>
+    </section>
+
+    <section class="card" aria-labelledby="preuve">
+      <h2 id="preuve" data-i18n="sec.proofTitle">Prouver que la boîte e-mail est la vôtre</h2>
+      <p data-i18n="sec.proof1">Le serveur ne remet K2 qu'après une preuve : un e-mail envoyé depuis l'adresse du destinataire et signé par sa messagerie (signature DKIM). Elle confirme la boîte e-mail, pas la personne.</p>
+      <ul>
+        <li data-i18n="sec.proof2">L'expéditeur de cet e-mail doit être exactement l'adresse choisie pour le partage.</li>
+        <li data-i18n="sec.proof3">Le code de preuve ne sert qu'une fois, expire au bout de 20 minutes et ne fonctionne que dans le navigateur qui l'a demandé.</li>
+        <li data-i18n="sec.proof4">En mode Direct, ce navigateur reste reconnu 30 minutes après la preuve. Une nouvelle tentative n'exige pas de nouvel e-mail. Cela vaut dans ce navigateur seulement, et dans la limite de 3 tentatives par partage.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="lecture">
+      <h2 id="lecture" data-i18n="sec.readTitle">Une seule lecture</h2>
+      <p data-i18n="sec.read1">Une fois le secret déchiffré et vérifié, votre navigateur envoie un accusé de réception que le serveur ne peut pas fabriquer lui-même. Le secret chiffré et K2 sont alors effacés de notre serveur. Ce que le destinataire a copié ou téléchargé reste chez lui.</p>
+      <p data-i18n="sec.read2">Au plus 3 tentatives de déchiffrement sont possibles par partage.</p>
+    </section>
+
+    <section class="card" aria-labelledby="direct">
+      <h2 id="direct" data-i18n="sec.directTitle">Le mode Direct</h2>
+      <p data-i18n="sec.direct1">Le fichier passe directement d'un navigateur à l'autre. S'il passe par notre relais, il reste chiffré et n'y est pas conservé. Si la connexion directe échoue, l'expéditeur peut déposer le fichier sur le serveur (25 Mo maximum) : il y est alors stocké, chiffré.</p>
+      <p data-i18n="sec.direct2">Les deux navigateurs vérifient qu'ils se parlent bien entre eux avant d'échanger le moindre octet du fichier.</p>
+      <p data-i18n="sec.direct3">Votre adresse IP est visible par l'autre personne dès que la boîte du destinataire est confirmée.</p>
+    </section>
+
+    <section class="card" aria-labelledby="application">
+      <h2 id="application" data-i18n="sec.appTitle">Dans l'application oneSafe Share</h2>
+      <ul>
+        <li data-i18n="sec.app1">L'application oneSafe Share (Android et iOS) utilise le même protocole et le même serveur que ces pages : même chiffrement, même preuve par e-mail, une seule lecture.</li>
+        <li data-i18n="sec.app2">Quand l'application est installée, elle ouvre elle-même les liens de partage.</li>
+        <li data-i18n="sec.app3">Le secret reçu reste en mémoire, dans un aperçu protégé : il n'est écrit sur l'appareil que si vous choisissez de l'enregistrer comme fichier.</li>
+        <li data-i18n="sec.app4">Ce que l'application garde pendant un partage (liste des envois, clés pour recopier le lien, session de réception) est chiffré avec une clé propre à l'appareil (trousseau sur iOS, Keystore sur Android).</li>
+        <li data-i18n="sec.app5">L'application envoie le même compte rendu technique que les pages web : ni adresse, ni nom de fichier, ni secret.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="serveur">
+      <h2 id="serveur" data-i18n="sec.serverTitle">Ce que le serveur voit, et ce qu'il ne voit pas</h2>
+      <div class="table-wrap">
+        <table class="seen" role="table" aria-labelledby="serveur">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-i18n="sec.sees">Le serveur voit</th><th role="columnheader" scope="col" data-i18n="sec.neverSees">Le serveur ne voit jamais</th></tr></thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <td role="cell" data-label="Le serveur voit" data-i18n-attr="data-label:sec.sees">
+                <ul>
+                  <li data-i18n="sec.sees1">l'adresse du destinataire ;</li>
+                  <li data-i18n="sec.sees2">le nom ou l'e-mail de l'expéditeur, seulement si un client les envoie (ni ces pages ni l'application ne les demandent) ;</li>
+                  <li data-i18n="sec.sees3">la taille, les dates et le mode du partage ;</li>
+                  <li data-i18n="sec.sees4">l'adresse IP et le navigateur utilisé (journaux techniques et fiche du partage) ;</li>
+                  <li data-i18n="sec.sees5">l'e-mail de preuve (en-têtes et signature) ;</li>
+                  <li data-i18n="sec.seesApp">le type d'application (web, Android, iOS) et sa version ;</li>
+                  <li data-i18n="sec.sees6">K2 : il la conserve chiffrée avec sa propre clé et la déchiffre pour la remettre au destinataire après la preuve.</li>
+                </ul>
+              </td>
+              <td role="cell" data-label="Le serveur ne voit jamais" data-i18n-attr="data-label:sec.neverSees">
+                <ul>
+                  <li data-i18n="sec.never1">K1 ;</li>
+                  <li data-i18n="sec.never2">le secret en clair ;</li>
+                  <li data-i18n="sec.never3">le nom du fichier ;</li>
+                  <li data-i18n="sec.never4">l'accusé de réception avant qu'il soit envoyé (il n'en garde que l'empreinte).</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p data-i18n="sec.keep">La fiche du partage (adresse du destinataire, dates, taille, adresse IP et navigateur) est supprimée 7 jours après la fin du partage. Le journal des e-mails de preuve et les comptes rendus des transferts directs sont supprimés après 30 jours. Des compteurs quotidiens sans adresse ni identifiant sont conservés. Les journaux techniques du serveur contiennent aussi l'adresse IP et ne sont pas couverts par ces durées.</p>
+    </section>
+
+    <section class="card" aria-labelledby="limites">
+      <h2 id="limites" data-i18n="sec.limitsTitle">Limites connues</h2>
+      <ul>
+        <li data-i18n="sec.limits1">Quiconque a à la fois le lien complet et l'accès à la boîte e-mail du destinataire peut déchiffrer le secret. C'est aussi le cas si le lien a été envoyé à cette même boîte : envoyez-le par un autre canal pour une vraie double protection.</li>
+        <li data-i18n="sec.limits2">Pendant 30 minutes après la preuve (mode Direct), quiconque a le lien dans le même navigateur peut relancer la réception sans nouvel e-mail. Sur un ordinateur partagé, fermez la page une fois terminé.</li>
+        <li data-i18n="sec.limits3">Le service de messagerie par lequel l'expéditeur envoie le lien voit le lien complet ; avec les boutons « Envoyer avec Gmail / Outlook », l'historique de son navigateur le garde aussi.</li>
+        <li data-i18n="sec.limits4">Vous faites confiance au code que notre site vous sert au moment où vous l'utilisez (voir « Version en cours » ci-dessous).</li>
+        <li data-i18n="sec.limits5">Une messagerie qui ne signe pas ses e-mails (DKIM) ne peut pas servir de preuve ; un e-mail transféré est refusé.</li>
+        <li data-i18n="sec.limits6">Pas de DNSSEC ; la clé serveur qui protège K2 est une clé locale.</li>
+        <li data-i18n="sec.limits7">La lecture est comptée quand votre navigateur confirme la réception. Sans cette confirmation, le secret est effacé quand même. En mode Différé, c'est 10 minutes après la remise de la clé. En mode Direct, le partage est clos quand l'expéditeur constate la livraison, sinon à l'expiration.</li>
+        <li data-i18n="sec.limits8">Mode Direct : votre adresse IP est visible et la page d'envoi doit rester ouverte. iPhone et iPad : 256 Mo maximum à la réception. Safari sur ordinateur : 1 Go maximum. Un rechargement pendant le transfert recommence la réception : c'est une tentative de plus, sur 3 au maximum. Le relais n'utilise que le port 3478 : sur un réseau très filtré, l'expéditeur peut déposer le fichier sur le serveur, s'il fait 25 Mo ou moins.</li>
+        <li data-i18n="sec.limits9">Les e-mails de preuve sont reçus sans chiffrement TLS.</li>
+        <li data-i18n="sec.limits10">Ce n'est pas un recommandé électronique : pas d'accusé de réception, aucune valeur juridique. En mode Différé, vous ne saurez pas quand le secret est déchiffré et vous ne pouvez pas l'annuler.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="code-source">
+      <h2 id="code-source" data-i18n="sec.sourceTitle">Code source</h2>
+      <p data-i18n="sec.source1">oneSafe est open source, sous licence Apache-2.0 : le code de l'application oneSafe et des modules de partage utilisés par l'application oneSafe Share est public. L'interface de l'application oneSafe Share n'est pas publiée.</p>
+      <ul id="source-repos" class="repos"></ul>
+      <p data-i18n="sec.source2">Le code de oneSafe Share (serveur et page web) est publié dans le dépôt oneSafe-share à chaque mise en production : le tag <code>deploy-&lt;version&gt;</code> correspond à la version « Serveur » affichée ci-dessous. Les empreintes ci-dessous permettent de comparer les scripts et les pages que ce site vous sert avec ce code.</p>
+    </section>
+
+    <section class="card" aria-labelledby="version">
+      <h2 id="version" data-i18n="sec.versionTitle">Version en cours</h2>
+      <dl class="meta version-meta">
+        <dt data-i18n="sec.server">Serveur</dt><dd><code id="version-sha">…</code></dd>
+        <dt data-i18n="sec.webPage">Page web</dt><dd><code id="version-build">…</code></dd>
+        <dt data-i18n="sec.aggregate">Empreinte globale annoncée</dt><dd><code id="version-aggregate">…</code></dd>
+        <dt data-i18n="sec.aggregateLocal">Empreinte globale recalculée</dt><dd><code id="version-aggregate-local">…</code></dd>
+      </dl>
+      <p class="warning" id="version-unverifiable" hidden data-i18n="sec.unverifiable">Cette version ne correspond à aucun commit publié : elle ne pourra pas être vérifiée.</p>
+      <p class="warning" id="version-skew" hidden></p>
+      <p class="version-status" id="version-status" role="status" data-i18n="sec.computing">Calcul des empreintes…</p>
+      <div class="table-wrap">
+        <table class="hashes" role="table">
+          <caption class="sr-only" data-i18n="sec.caption">Empreintes SHA-256 des fichiers servis</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" data-i18n="sec.thFile">Fichier</th><th role="columnheader" scope="col" data-i18n="sec.thAnnounced">Empreinte annoncée</th><th role="columnheader" scope="col" data-i18n="sec.thLocal">Empreinte recalculée</th><th role="columnheader" scope="col" data-i18n="sec.thResult">Résultat</th></tr></thead>
+          <tbody role="rowgroup" id="version-files"></tbody>
+        </table>
+      </div>
+      <h3 data-i18n="sec.checkTitle">Ce que ce contrôle montre, et ce qu'il ne montre pas</h3>
+      <ul>
+        <li data-i18n="sec.check1">Le manifeste (<code>/hashes.json</code>) dit ce que l'image publiée annonce : l'empreinte SHA-256 de chaque script et de chaque page.</li>
+        <li data-i18n="sec.check2">Les empreintes recalculées sont celles des fichiers que cette page vient de télécharger elle-même, pas celles des scripts qui tournent déjà dans un autre onglet : un serveur peut répondre différemment au chargement d'un script et à cette requête.</li>
+        <li data-i18n="sec.check3">La version du serveur (<code>/api/health</code>) est déclarée par le serveur lui-même.</li>
+        <li data-i18n="sec.check4">Les en-têtes de réponse (dont la politique de sécurité du contenu), les feuilles de style et les images ne sont pas couverts.</li>
+        <li data-i18n="sec.check5">Un serveur malhonnête pourrait tout servir de façon cohérente : ce contrôle n'a de sens qu'une fois comparé au code publié dans un dépôt public.</li>
+      </ul>
+      <p data-i18n="sec.verifyFile">Pour vérifier indépendamment un fichier, par exemple :</p>
+      <pre class="cmd"><code id="curl-example">curl -s https://share.example.com/crypto.js | sha256sum</code></pre>
+      <p data-i18n="sec.verifyAll">L'empreinte globale se recalcule sur une copie du code du même commit avec :</p>
+      <pre class="cmd"><code>cd web/public &amp;&amp; find . -type f \( -name '*.js' -o -name '*.html' \) | sed 's|^\./||' \
+  | LC_ALL=C sort | xargs sha256sum | sha256sum</code></pre>
+    </section>
+
+    <p class="fine center abuse" id="abuse-line" hidden></p>
+    <p class="center"><a class="button ghost" href="/" data-i18n="sec.createShare">Créer un partage</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer.madeBy">Fait par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a> avec <span class="heart" role="img" aria-label="amour">♥</span> dans les Alpes !</p>
+  </footer>
+</body>
+</html>

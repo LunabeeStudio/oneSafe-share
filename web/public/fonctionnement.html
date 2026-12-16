@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" data-i18n-attr="content:how.description" content="En différé ou en direct&nbsp;: comment oneSafe Share envoie votre texte ou votre fichier, où il attend le destinataire et quand choisir chaque mode.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
+  <title data-i18n="how.title">oneSafe Share · En différé ou en direct</title>
+  <link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/fonctionnement.js"></script>
+</head>
+<body class="cx">
+  <header class="topbar cx-top">
+    <a class="brand" href="/" aria-label="oneSafe Share, accueil" data-i18n-attr="aria-label:brand.home">
+      <img class="wordmark" src="/img/onesafe.svg" alt="" width="142" height="40">
+      <span class="brand-tag" aria-hidden="true">Share</span>
+    </a>
+  </header>
+
+  <main>
+    <!-- Like /securite: the two modes at a glance on one screen, the detail below. Every claim here is checked against
+         oneSafe6_common/share-protocol/SPEC.md (§1.2–1.4, §5.1, §6, §9.4, §9.9, §9.10, §18.9); /securite holds the security detail. -->
+    <div class="cx-main sec-fold">
+      <figure aria-hidden="true" class="splash cx-art cx-spot"><img src="/img/jamy-think.svg" alt="" width="77" height="128"></figure>
+      <div class="cx-text">
+        <h1 data-i18n="how.h1">En différé ou en direct</h1>
+        <p class="lead" data-i18n="how.lead">Deux façons d’envoyer un texte ou un fichier. Dans les deux cas, le secret est chiffré sur votre appareil, dans le navigateur, avant de partir. Ce qui change&nbsp;: où il attend le destinataire.</p>
+      </div>
+      <div class="cx-card">
+        <h2 data-i18n="how.glanceTitle">En bref</h2>
+        <div class="how-modes">
+          <div class="how-mode">
+            <h3><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7z"/></svg><span data-i18n="how.server">Différé</span></h3>
+            <ul>
+              <li data-i18n="how.glanceServer1">Le secret attend sur notre serveur, chiffré.</li>
+              <li data-i18n="how.glanceServer2">25 Mo maximum.</li>
+              <li data-i18n="how.glanceServer3">Une fois le lien envoyé, vous pouvez fermer la page.</li>
+            </ul>
+          </div>
+          <div class="how-mode">
+            <h3><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg><span data-i18n="how.direct">Direct</span></h3>
+            <ul>
+              <li data-i18n="how.glanceDirect1">Le secret part de votre appareil vers celui du destinataire.</li>
+              <li data-i18n="how.glanceDirect2">Les gros fichiers passent.</li>
+              <li data-i18n="how.glanceDirect3">Votre page reste ouverte jusqu’à la fin.</li>
+            </ul>
+          </div>
+        </div>
+        <a class="cx-quiet" href="#commun" data-i18n="how.more">Le détail, mode par mode</a>
+      </div>
+    </div>
+
+    <div class="page prose">
+
+    <section class="card" aria-labelledby="commun">
+      <h2 id="commun" data-i18n="how.commonTitle">Dans les deux modes</h2>
+      <ul>
+        <li data-i18n="how.common1">Le secret est chiffré sur votre appareil, dans le navigateur, avant de partir. Nous n’avons jamais la clé entière&nbsp;: nous ne pouvons pas le lire.</li>
+        <li data-i18n="how.common2">La clé est coupée en deux. Une moitié voyage dans le lien. L’autre reste chez nous.</li>
+        <li data-i18n="how.common3">Pour déchiffrer le secret, le destinataire envoie un e-mail tout prêt depuis sa boîte e-mail. Seule l’adresse que vous avez saisie est acceptée. Sa boîte est ainsi confirmée, et nous lui remettons l’autre moitié de la clé.</li>
+        <li data-i18n="how.common4">Le secret se déchiffre une seule fois. Au plus 3 tentatives de déchiffrement sont possibles.</li>
+        <li data-i18n="how.common5">Vous choisissez combien de temps le lien reste valable. Ensuite, il ne marche plus.</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="deposer">
+      <h2 id="deposer" data-i18n="how.serverTitle">Le mode Différé</h2>
+      <p data-i18n="how.serverIntro">Votre appareil chiffre le secret, puis le dépose sur notre serveur. Le destinataire vient le chercher quand il veut, tant que le lien est valable.</p>
+      <dl class="how-facts">
+        <dt data-i18n="how.where">Où attend le secret</dt>
+        <dd data-i18n="how.serverWhere">Sur notre serveur, chiffré.</dd>
+        <dt data-i18n="how.size">Taille</dt>
+        <dd data-i18n="how.serverSize">25 Mo maximum.</dd>
+        <dt data-i18n="how.time">Durée du lien</dt>
+        <dd data-i18n="how.serverTime">De 1 à 24 heures, selon votre choix.</dd>
+        <dt data-i18n="how.page">Votre page</dt>
+        <dd data-i18n="how.serverPage">Vous pouvez la fermer une fois le lien copié ou envoyé.</dd>
+        <dt data-i18n="how.late">Si le destinataire tarde</dt>
+        <dd data-i18n="how.serverLate">Le secret l’attend jusqu’à la fin de validité du lien. Ensuite, il est effacé et le lien ne marche plus.</dd>
+        <dt data-i18n="how.sees">Ce que voit le destinataire</dt>
+        <dd data-i18n="how.serverSees">Une fois sa boîte confirmée, le texte s’affiche, ou le fichier lui est proposé au téléchargement. Une fois déchiffré, le secret est effacé de notre serveur.</dd>
+        <dt data-i18n="how.ip">Adresse IP</dt>
+        <dd data-i18n="how.serverIp">Ni vous ni le destinataire ne voyez l’adresse IP de l’autre. Notre serveur voit celle de chacun, comme tout site web.</dd>
+        <dt data-i18n="how.know">Êtes-vous prévenu&nbsp;?</dt>
+        <dd data-i18n="how.serverKnow">Vous ne saurez pas quand le secret est déchiffré, et vous ne pouvez pas annuler le partage.</dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="direct">
+      <h2 id="direct" data-i18n="how.directTitle">Le mode Direct</h2>
+      <p data-i18n="how.directIntro">Le secret reste sur votre appareil. Quand le destinataire a confirmé sa boîte, votre navigateur le lui envoie directement, toujours chiffré.</p>
+      <dl class="how-facts">
+        <dt data-i18n="how.where">Où attend le secret</dt>
+        <dd data-i18n="how.directWhere">Sur votre appareil, dans la page d’envoi. Il n’est pas stocké sur notre serveur.</dd>
+        <dt data-i18n="how.size">Taille</dt>
+        <dd data-i18n="how.directSize">Les fichiers de plus de 25 Mo passent. Le navigateur du destinataire peut fixer une limite, par exemple 256 Mo sur iPhone et iPad ou 1 Go avec Safari sur ordinateur. Sa page vérifie, avant qu’il confirme sa boîte, que son navigateur peut recevoir le fichier. L’application oneSafe Share envoie jusqu’à 100 Mo en Direct et, sur iPhone et iPad, reçoit jusqu’à 100 Mo : au-delà, elle propose d’ouvrir le lien dans le navigateur.</dd>
+        <dt data-i18n="how.time">Durée du lien</dt>
+        <dd data-i18n="how.directTime">1, 2, 8 ou 24 heures, selon votre choix, et tant que votre page reste ouverte.</dd>
+        <dt data-i18n="how.page">Votre page</dt>
+        <dd data-i18n="how.directPage">Gardez-la ouverte jusqu’à la fin du transfert. Si vous la fermez ou la rechargez, le lien ne marche plus. Une mise en veille ou une coupure de réseau trop longue ferme aussi le partage. Sur un téléphone, gardez l’écran allumé et revenez sur la page après avoir envoyé le lien.</dd>
+        <dt data-i18n="how.late">Si le destinataire tarde</dt>
+        <dd data-i18n="how.directLate">Il peut venir tant que le lien est valable et que votre page est ouverte. Si votre page est déconnectée un moment, la sienne lui indique que le transfert démarrera à votre retour.</dd>
+        <dt data-i18n="how.sees">Ce que voit le destinataire</dt>
+        <dd data-i18n="how.directSees">Avant de confirmer sa boîte, il est prévenu que vous verrez son adresse IP. Ensuite, le secret arrive de votre appareil. Pour un fichier, il choisit «&nbsp;Enregistrer&nbsp;», puis une barre montre l’avancée. Il garde lui aussi sa page ouverte.</dd>
+        <dt data-i18n="how.ip">Adresse IP</dt>
+        <dd data-i18n="how.directIp">Les deux navigateurs se connectent l’un à l’autre&nbsp;: une fois la boîte du destinataire confirmée, chacun voit l’adresse IP de l’autre. Quand une connexion directe est impossible, les données passent en général par notre relais&nbsp;: elles restent chiffrées et n’y sont pas conservées.</dd>
+        <dt data-i18n="how.know">Êtes-vous prévenu&nbsp;?</dt>
+        <dd data-i18n="how.directKnow">Votre page vous dit quand le destinataire confirme sa boîte, puis quand le secret est remis. Vous pouvez arrêter le partage.</dd>
+        <dt data-i18n="how.fails">Si la connexion échoue</dt>
+        <dd data-i18n="how.directFails">Votre page vous propose alors de déposer le secret sur notre serveur à la place, s’il fait 25 Mo ou moins. Le même lien continue de marcher. Ce choix n’est pas proposé si la connexion n’a pas pu être authentifiée&nbsp;: le transfert est alors bloqué par sécurité.</dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="choisir">
+      <h2 id="choisir" data-i18n="how.pickTitle">Lequel choisir&nbsp;?</h2>
+      <div class="how-pick">
+        <div>
+          <h3 data-i18n="how.pickServer">Différé, si…</h3>
+          <ul>
+            <li data-i18n="how.pickServer1">le destinataire déchiffrera le secret plus tard, dans quelques heures par exemple.</li>
+            <li data-i18n="how.pickServer2">vous ne voulez pas garder la page ouverte.</li>
+            <li data-i18n="how.pickServer3">le secret fait 25 Mo ou moins.</li>
+            <li data-i18n="how.pickServer4">vous ne voulez pas que le destinataire voie votre adresse IP.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-i18n="how.pickDirect">Direct, si…</h3>
+          <ul>
+            <li data-i18n="how.pickDirect1">le fichier fait plus de 25 Mo.</li>
+            <li data-i18n="how.pickDirect2">vous préférez que le secret ne soit pas stocké sur notre serveur.</li>
+            <li data-i18n="how.pickDirect3">vous pouvez garder la page ouverte jusqu’à la remise.</li>
+            <li data-i18n="how.pickDirect4">vous voulez savoir quand le secret est remis.</li>
+          </ul>
+          <p class="fine" data-i18n="how.pickDirectNote">Le destinataire et vous verrez alors l’adresse IP l’un de l’autre.</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="center" data-i18n="how.security">Les clés, la confirmation par e-mail et les limites connues sont détaillées dans <a href="/securite">Pourquoi c’est sûr&nbsp;?</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer.madeBy">Fait par <a href="https://www.lunabee.studio/" target="_blank" rel="noopener noreferrer">Lunabee Studio</a> avec <span class="heart" role="img" aria-label="amour">♥</span> dans les Alpes !</p>
+  </footer>
+</body>
+</html>

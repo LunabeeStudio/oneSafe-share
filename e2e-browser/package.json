@@ -1,0 +1,23 @@
+{
+  "name": "onesafe-share-e2e-browser",
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright browser tests (oneSafe6_common/share-protocol/SPEC.md §12.4), run on the host against the local stack",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:pr": "playwright test --grep @pr",
+    "test:nightly": "playwright test --grep @nightly",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "install-browsers": "playwright install chromium firefox",
+    "report": "playwright show-report playwright-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.4",
+    "typescript": "5.9.3"
+  }
+}
